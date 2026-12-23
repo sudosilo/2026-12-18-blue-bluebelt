@@ -142,7 +142,7 @@ function coin(c,X,Y,s,k){const w=s*.2*Math.abs(Math.cos(k))+s*.045;c.fillStyle='
 function shoeArt(c,s,col){c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=Math.max(1.5,s*.05);c.beginPath();c.moveTo(-s*.15,-s*.17);c.lineTo(s*.02,-s*.17);c.quadraticCurveTo(s*.05,-s*.07,s*.2,-s*.08);c.quadraticCurveTo(s*.33,-s*.05,s*.31,s*.05);c.lineTo(-s*.15,s*.05);c.closePath();c.fill();c.stroke()}
 /* the ninja, feet at X,Y and s tall */
 function ninja(c,X,Y,s,o){const f=o.face||1;c.save();c.translate(X,Y);if(o.alpha)c.globalAlpha=o.alpha;c.lineCap='round';c.lineJoin='round';
-let rot=0;if(o.down>0){const k=o.kind;rot=k==='splat'?Math.PI/2*f:k==='trip'?Math.PI/2*f*Math.min(1,(40-o.down)/8):k==='shot'?-Math.PI/2*f:k==='spike'?Math.sin(o.tick*.9)*.35:Math.sin(o.tick*.5)*.7;if(o.down<12)rot*=o.down/12;c.translate(0,-Math.abs(Math.sin(rot))*s*.14);c.rotate(rot)}
+let rot=0;if(o.down>0){const k=o.kind;rot=k==='splat'?Math.PI/2*f:k==='trip'?Math.PI/2*f*Math.min(1,(40-o.down)/8):k==='shot'?-Math.PI/2*f:k==='spike'?Math.sin(o.tick*.9)*.35:Math.sin(o.tick*.5)*.7;if(o.down<12)rot*=o.down/12;c.translate(0,-Math.abs(Math.sin(rot))*s*.25);c.rotate(rot)}
 else if(o.squash)c.scale(1+o.squash*.02,1-o.squash*.025);
 c.scale(o.down>0?f:o.sliding?-o.wall:f,1);
 const run=o.ground&&Math.abs(o.vx)>.02,ph=o.run||0,air=!o.ground&&!(o.down>0),lw=Math.max(2.5,s*.12);
@@ -210,7 +210,7 @@ backdrop(c,o.world||0,sx*2.2,0,w,h);
 const t=s*.42,P=PAL[o.world||0],off=sx%t;c.save();for(let x=-1;x<w/t+2;x++)for(let y=0;y<(h-fy)/t;y++)tileArt(c,'#',x+Math.floor(sx/t),y,x*t-off,fy+y*t,t,P,(a,b)=>b<0?'.':'#',0);c.restore();
 for(let i=0;i<4;i++){const gx=((i*w*.42-sx)%(w*1.68)+w*1.68)%(w*1.68)-w*.2;if(gx>w*.5+s*.35||o.coins)coin(c,gx,fy-s*(.34+.16*(i%2)),s*.55,k*.05+i)}
 const X=w*(o.x||.5);ninja(c,X,fy,s,{face:1,down:o.down===undefined?down:o.down,kind:'trip',ground:true,vx:mov||o.run?.16:0,run:k*.24,tick:k,shoe:o.shoe||shoeNow().color,lost:down>0||o.lost});
-if(down>0||o.lost){const q=o.lost?.45:1-down/52,qx=X+s*(.35+q*.9),qy=fy-s*(.25+Math.sin(q*3.1)*1.05);c.save();c.translate(qx,qy);c.rotate(q*9);shoeArt(c,s,o.shoe||shoeNow().color);c.restore();if(!o.quiet)words(c,'OUCH!',X-s*.1,fy-s*.75,s*.3,BLUE2)}}
+if(down>0||o.lost){const q=o.lost?.12:1-down/52,qx=o.lost?X+s*o.sx:X+s*(.35+q*.9),qy=o.lost?fy-s*o.sy:fy-s*(.25+Math.sin(q*3.1)*1.05);c.save();c.translate(qx,qy);c.rotate(q*9);shoeArt(c,s,o.shoe||shoeNow().color);c.restore();if(!o.quiet)words(c,'OUCH!',X-s*.1,fy-s*.75,s*.3,BLUE2)}}
 function drawTitle(){const land=!portrait;scene(cx,W,H,tick,{floor:H*(land?.8:.6),s:land?H*.42:Math.min(W*.44,H*.25),x:land?.3:.5});const z=land?Math.min(H*.23,W*.13):Math.min(W*.25,H*.14);logo(cx,W*(land?.72:.5),land?H*.24:H*.17,z);
 const n=stripes();if(n){cx.font='700 15px "Trebuchet MS",sans-serif';cx.textAlign='center';words(cx,n+' of '+LEVELS.length*3+' stripes   '+goldTotal()+' of '+GOLD+' gold',W*(land?.72:.5),(land?H*.24:H*.17)+z*1.45,16,INK,5)}}
 /* the reason for the shoes */

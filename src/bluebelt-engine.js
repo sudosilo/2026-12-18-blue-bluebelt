@@ -27,7 +27,7 @@ if(c==='P'){sx=x;sy=y;c='.'}
 else if(c==='G'){g.golds.push({x:x+.5,y:y+.5,got:false});c='.'}
 else if(c==='T'){g.turrets.push({x:x+.5,y:y+.5,base:Math.PI/2,ph:x*.7+y,see:0,cd:0,ang:Math.PI/2,lit:false});c='.'}
 else if(c==='R'){g.robots.push({x:x+.5,y:y+1,dir:1,stun:0});c='.'}
-if(c==='.'&&(m[y][x-1]==='H'||m[y][x+1]==='H')&&m[y][x]!=='.')c='H';
+if(c==='.'&&m[y][x]!=='.'){const h=(a,b)=>(m[b]||'')[a]==='H',l=h(x-1,y),r=h(x+1,y);if((l&&r)||((l||r)&&(h(x,y-1)||h(x,y+1))))c='H'}
 g.grid[y][x]=c}}
 const p=g.p={x:sx+.2,y:sy+.1,w:.6,h:.9,vx:0,vy:0,hold:0,peak:sy,ground:false,wall:0,face:1,down:0,downKind:'',run:0,coyote:0,buf:0,inv:0,sprung:false,on:'',squash:0};
 const tile=g.tile=(x,y)=>(x<0||y<0||x>=COLS||y>=ROWS)?'#':g.grid[y][x];
