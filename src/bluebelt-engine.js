@@ -1,6 +1,6 @@
 /* BLUE PHONE EDIT: Blue Belt engine. Pure game rules, no drawing, so every level can be checked by a solver. */
 const BBEngine=(()=>{
-const G=0.022,MAXF=0.5,ACC_G=0.014,ACC_A=0.013,MAXV=0.2,JUMP=0.24,HOLD=16,THRUST=0.02,WJX=0.13,WJY=0.26,SLIDE=0.07,SPLAT=7,SPRING=0.62;
+const G=0.022,MAXF=0.5,ACC_G=0.014,ACC_A=0.013,MAXV=0.2,JUMP=0.24,HOLD=16,THRUST=0.02,WJX=0.13,WJY=0.26,SLIDE=0.07,SPLAT=7,SPRING=0.62,WOB=40;
 const SHOES=[
 {id:'big',name:'Two Sizes Too Big',cost:0,color:'#2f7de1',about:'The only pair he could find.',trip:1,lose:.45},
 {id:'flip',name:'Flip Flops',cost:12,color:'#19a7a0',about:'Trips half as often. They fly off almost every time he falls.',trip:.5,lose:.9},
@@ -20,7 +20,7 @@ function make(def,opt){
 opt=opt||{};
 const rnd=opt.rnd||Math.random,emit=opt.emit||(()=>{}),shoeType=opt.shoe||SHOES[0],clumsy=opt.clumsy===undefined?1:opt.clumsy;
 const m=def.map,ROWS=m.length,COLS=m[0].length;
-const g={def,ROWS,COLS,grid:[],turrets:[],bullets:[],golds:[],robots:[],crumble:new Map(),switchOn:false,shoe:null,tick:0,time:0,started:false,won:false,ouches:0,shoeType,hidden:false,p:null,sinceTrip:0};
+const g={def,ROWS,COLS,grid:[],turrets:[],bullets:[],golds:[],robots:[],crumble:new Map(),switchOn:false,shoe:null,tick:0,time:0,started:false,won:false,ouches:0,saves:0,shoeType,hidden:false,p:null,sinceTrip:0};
 let sx=1,sy=ROWS-2;
 for(let y=0;y<ROWS;y++){g.grid[y]=[];for(let x=0;x<COLS;x++){let c=m[y][x];
 if(c==='P'){sx=x;sy=y;c='.'}
@@ -29,7 +29,7 @@ else if(c==='T'){g.turrets.push({x:x+.5,y:y+.5,base:Math.PI/2,ph:x*.7+y,see:0,cd
 else if(c==='R'){g.robots.push({x:x+.5,y:y+1,dir:1,stun:0});c='.'}
 if(c==='.'&&m[y][x]!=='.'){const h=(a,b)=>(m[b]||'')[a]==='H',l=h(x-1,y),r=h(x+1,y);if((l&&r)||((l||r)&&(h(x,y-1)||h(x,y+1))))c='H'}
 g.grid[y][x]=c}}
-const p=g.p={x:sx+.2,y:sy+.1,w:.6,h:.9,vx:0,vy:0,hold:0,peak:sy,ground:false,wall:0,face:1,down:0,downKind:'',run:0,coyote:0,buf:0,inv:0,sprung:false,on:'',squash:0};
+const p=g.p={x:sx+.2,y:sy+.1,w:.6,h:.9,vx:0,vy:0,hold:0,peak:sy,ground:false,wall:0,face:1,down:0,downKind:'',run:0,coyote:0,buf:0,inv:0,sprung:false,on:'',squash:0,wob:0};
 const tile=g.tile=(x,y)=>(x<0||y<0||x>=COLS||y>=ROWS)?'#':g.grid[y][x];
 const solid=g.solid=(x,y)=>{const t=tile(x,y);return t==='#'||t==='I'||(t==='C'&&!(g.crumble.get(y*COLS+x)<0))};
 g.ouch=(kind,dur,msg)=>{g.ouches++;p.down=dur;p.downKind=kind;p.inv=dur+45;emit('ouch',{kind,msg});
@@ -47,7 +47,8 @@ else if(p.vy<0){const r=Math.floor(p.y);for(let c=c0;c<=c1;c++)if(solid(c,r)){p.
 function land(v,drop){const lim=p.sprung?SPLAT+5:SPLAT;p.sprung=false;if(drop>lim&&p.down<=0&&!shoeType.soft){g.ouch('splat',55,pick(LUCK));p.vx*=.3}else if(v>.15){p.squash=8;emit('land',{v})}}
 function touchWall(d){const c=Math.floor(d>0?p.x+p.w+.03:p.x-.03);for(let r=Math.floor(p.y+.1);r<=Math.floor(p.y+p.h-.1);r++)if(solid(c,r))return true;return false}
 const los=(ax,ay,bx,by)=>{const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d*4);for(let i=1;i<n;i++){const t=i/n;if(solid(Math.floor(ax+(bx-ax)*t),Math.floor(ay+(by-ay)*t)))return false}return true};
-g.press=()=>{p.buf=8};
+/* BLUE PHONE EDIT: a stumble gives fair warning, and a fresh jump press catches it */
+g.press=()=>{p.buf=8;if(p.wob>0){p.wob=0;g.sinceTrip=0;g.saves++;emit('save',{n:g.saves})}};
 /* one tick of the ninja alone */
 g.stepBody=(L,R,J)=>{
 if(p.buf>0)p.buf--;if(p.inv>0)p.inv--;if(p.squash>0)p.squash--;
@@ -76,9 +77,10 @@ g.step=(L,R,J)=>{g.tick++;if(g.won)return;
 if(!g.started&&(L||R||J))g.started=true;if(g.started)g.time++;
 g.sinceTrip++;
 g.stepBody(L,R,J);
-if(p.down<=0&&clumsy&&g.time>90){
-if(p.ground&&Math.abs(p.vx)>.13&&g.sinceTrip>200&&rnd()<.0032*clumsy*shoeType.trip){g.sinceTrip=0;g.ouch('trip',40,pick(TRIP));p.vx*=1.25;p.vy=-.08}
-else if(!p.ground&&p.vy<-.2&&g.sinceTrip>200&&rnd()<.001*clumsy*shoeType.trip){g.sinceTrip=0;g.ouch('flail',25,'Forgot how arms work mid jump')}}
+if(p.down<=0&&p.wob<=0&&clumsy&&g.time>90){
+if(p.ground&&Math.abs(p.vx)>.13&&g.sinceTrip>200&&rnd()<.0032*clumsy*shoeType.trip){g.sinceTrip=0;p.wob=WOB;emit('wobble')}
+else if(!p.ground&&p.vy<-.2&&g.sinceTrip>200&&rnd()<.001*clumsy*shoeType.trip){g.sinceTrip=0;p.wob=WOB;emit('wobble')}}
+if(p.wob>0){if(p.down>0)p.wob=0;else if(--p.wob===0){g.sinceTrip=0;if(p.ground){g.ouch('trip',40,pick(TRIP));p.vx*=1.25;p.vy=-.08}else g.ouch('flail',25,'Forgot how arms work mid jump')}}
 for(const [i,v] of g.crumble){const n=v-1;if(n===0){g.crumble.set(i,-1);emit('crumble',{x:i%COLS,y:Math.floor(i/COLS)})}
 else if(n<-170){const x=i%COLS,y=Math.floor(i/COLS);if(!(p.x<x+1&&p.x+p.w>x&&p.y<y+1&&p.y+p.h>y))g.crumble.delete(i)}else g.crumble.set(i,n)}
 const pcx=p.x+p.w/2,pcy=p.y+p.h/2;

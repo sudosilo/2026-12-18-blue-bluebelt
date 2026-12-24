@@ -6,6 +6,6 @@ You steer a clumsy ninja across levels with arrow pads on the screen, and you ca
 
 Live at sudosilo.github.io/2026-12-18-blue-bluebelt/
 
-Latest change. 2026-12-23, v2026.12.23. Blue Belt got its big release update. There are now four worlds, the dojo, the rooftops, the laundry and the castle, with twenty four levels, sound, seven pairs of shoes that change how he moves and a title screen. It plays in portrait and landscape and on a desktop. A store package with covers, screenshots, videos and listing text was added.
+Latest change. 2026-12-24, v2026.12.24. He now gives a warning before he trips, and a quick jump catches him. Added a daily run in loaner shoes that earns new belts, key hints on the first level, confetti, and gold that climbs in pitch. Sideways on a phone the floor now sits above the thumb buttons, and fast screens draw smoothly. Added a CrazyGames build with their save, mute and ads plugged in.
 
 See CHANGELOG.md for the full history.
