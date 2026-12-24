@@ -6,6 +6,6 @@ You steer a clumsy ninja across levels with arrow pads on the screen, and you ca
 
 Live at sudosilo.github.io/2026-12-18-blue-bluebelt/
 
-Latest change. 2026-12-24, v2026.12.24.4. Master Mop has cutscenes. When a level is passed he fills the screen in chunky pixels, his mouth flaps on its own time, and the words type out: congratulations, and how close the next belt is. The whole story plays in the same style, with beeps for voices and a little fanfare.
+Latest change. 2026-12-24, v2026.12.24.5. Master Mop is right side up. His stick and blue collar are at the bottom and the strings are his hair.
 
 See CHANGELOG.md for the full history.
