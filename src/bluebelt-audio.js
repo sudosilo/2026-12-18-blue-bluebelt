@@ -28,6 +28,8 @@ revolve:t=>{hiss(sfx,700,t,.18,.3);tone(sfx,'triangle',240,520,t,.16,.2)},
 sucked:t=>{tone(sfx,'sawtooth',90,900,t,.34,.16);hiss(sfx,900,t,.34,.4);tone(sfx,'sine',700,160,t+.36,.16,.4);ow(t+.5,230)},
 ouch:t=>{hiss(sfx,200,t,.12,.5);ow(t+.03,190+Math.random()*70)},
 win:t=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(sfx,'triangle',f,f,t+i*.1,.26,.24)),wobble:t=>{tone(sfx,'sine',520,360,t,.1,.2);tone(sfx,'sine',520,330,t+.13,.12,.2)},save:t=>{tone(sfx,'triangle',520,780,t,.1,.25);tone(sfx,'triangle',780,1170,t+.08,.16,.22)},
+talk:(t,w)=>{const f=w==='m'?120+Math.random()*70:380+Math.random()*160;tone(sfx,'square',f,f*(.8+Math.random()*.5),t,.05,.07)},
+pass:t=>{[[523,0],[523,.12],[523,.24],[698,.36],[880,.6],[784,.76],[880,.92],[1047,1.08]].forEach(([f,o])=>{tone(sfx,'square',f,f,t+o,.15,.09);tone(sfx,'triangle',f/2,f/2,t+o,.17,.2)})},
 ui:t=>tone(sfx,'triangle',620,620,t,.05,.14)};
 /* four original loops, one per world: root, scale, tempo, lead and bass */
 const M=[{r:220,b:.17,s:[0,3,5,7,10,12,15],l:'0.24.3.2|4.53.2.0|0.24.56.|5.4.2.1.',k:'0...0...|3...3...|0...0...|2...3...'},

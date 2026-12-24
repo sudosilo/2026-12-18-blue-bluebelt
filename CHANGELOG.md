@@ -1,5 +1,7 @@
 Blue Belt changelog
 
+2026-12-24, v2026.12.24.4. Master Mop has cutscenes. When a level is passed he fills the screen in chunky pixels, his mouth flaps on its own time, and the words type out: congratulations, and how close the next belt is. The whole story plays in the same style, with beeps for voices and a little fanfare.
+
 2026-12-24, v2026.12.24.3. Blue Belt has a career now. He starts with a white belt that is too long and works up to blue and beyond by finding belts and smashing matching ones together on a belt rack. Master Mop teaches him, belt tests end each world, and the story explains what is going on. He can pick things up and carry them: throwing stars with aim that improves, smoke, umbrellas and boxes. Eight training levels make forty in all, and every level hides a belt.
 
 2026-12-24, v2026.12.24.2. Blue Belt got bigger. There are eight new levels, thirty two in all, and every world has a new trick: gongs that stun the guards, wind that lifts him, moving belts and turning walls. A giant vacuum now chases him through one level in each world. The hero is larger on screen, the backgrounds have depth and light, and the ending has a guest.

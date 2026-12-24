@@ -54,5 +54,8 @@ const STORY={
 '+Everything Must Go':[['m','You passed them all. Gold is open. So is one more, if you find every belt.']],
 'The Reason For Shoes':[['n','He can smell something. It is not lint.']]};
 const BLUE=[['n','It is blue. It fits. He tripped on nothing for a whole minute.'],['m','Your lunchbox is finally telling the truth.']];
-return{TIERS,CAPS,N,slide,pairs,hang,pack,worn,spread,aimName,LESSONS,STORY,BLUE}})();
+/* What Master Mop says when a level is passed. Change the words here. o has: level, belt (the next one up), again, daily */
+const pass=o=>o.daily?[['m','Congratulations! You passed today. Come back tomorrow. I will be here. I am a mop.']]:o.again?[['m','Congratulations! You passed '+o.level+'. Again. It still counts.']]:
+[['m','Congratulations! You passed '+o.level+'.'],['m',o.belt?'You are one step closer to '+(o.belt==='Rainbow'?'the rainbow':'a '+o.belt.toLowerCase())+' belt.':'You have the last belt there is. You are one step closer to lunch.']];
+return{pass,TIERS,CAPS,N,slide,pairs,hang,pack,worn,spread,aimName,LESSONS,STORY,BLUE}})();
 if(typeof module!=='undefined')module.exports=CAREER;
