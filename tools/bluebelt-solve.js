@@ -29,9 +29,9 @@ let stuck='';if(!miss.length){const names=Object.keys(r.hit);const seen={};for(c
 const k=Object.keys(seen);if(k.length)stuck=' DEAD ENDS '+k.length+': '+k.slice(0,8).map(q=>q+'>'+[...seen[q]].slice(0,3)).join(' ')}
 let t='';if('S'in r.hit&&'D'in r.hit){const a=r.depth(r.hit.S);const r2=search(def,{...r.nodes[r.hit.S]});const b=r2.depth(r2.hit.D);const best=(a+b)/60;par[def.name]=Math.ceil(best*2+4);t=' best '+best.toFixed(1)+'s par '+par[def.name]}
 if(!miss.length){const seq=(R,n)=>{const o=[];while(R.par[n]>=0){o.push([R.act[n],n]);n=R.par[n]}return o.reverse().map(q=>q[0])};
-const r2=search(def,{...r.nodes[r.hit.S]});const g=E.make(def,{rnd:()=>.99,clumsy:0});g.turrets=[];g.robots=[];
+const r2=search(def,{...r.nodes[r.hit.S]});const g=E.make(def,{rnd:()=>.99,clumsy:0,rush:1.2,emit:e=>{if(e==='sucked')spat++}});g.turrets=[];g.robots=[];let spat=0;
 for(const a of [...seq(r,r.hit.S),...seq(r2,r2.hit.D)]){const [l,rr,j]=ACT[a];if(j&&g.p.hold<=0)g.press();for(let k=0;k<K;k++){g.step(l,rr,j);let n=0;while(g.p.down>0&&n++<80)g.step(0,0,0)}}
-if(!g.won)stuck+=' REPLAY DID NOT WIN'+(g.switchOn?' after switch':'');else t+=' replay won'}
+if(spat)stuck+=' CAUGHT BY THE VACUUM';if(!g.won)stuck+=' REPLAY DID NOT WIN'+(g.switchOn?' after switch':'');else t+=' replay won'}
 if(miss.length||stuck)bad++;
 console.log((miss.length?'FAIL ':stuck?'WARN ':'ok   ')+def.name,def.map[0].length+'x'+def.map.length,'states',r.nodes.length,miss.length?'MISSING '+miss.join(' '):'',stuck,t)}
 if(!only)fs.writeFileSync(__dirname+'/bluebelt-par.json',JSON.stringify(par));console.log('problem levels',bad);

@@ -11,14 +11,15 @@ He wanted to be a ninja. What he got was a blue belt and a pair of shoes two siz
 
 Blue Belt is a momentum platformer about a hero who cannot stay on his feet. He trips on nothing, sits on spikes, loses fights with robot vacuums, says OUCH, and gets straight back up. There are no lives and no game over. If a shoe flies off, go and get it. The door will not let him leave without it, because he needs those shoes for something later.
 
-Run, wall jump, climb and slide through twenty four levels in four worlds: the dojo, the rooftops, the laundry and the castle. Hide in the curtains when the guard lights swing over, or let them see you and dodge the shot. Bounce on springs, skid on fresh wax and cross tiles that crack under him.
+Run, wall jump, climb and slide through thirty two levels in four worlds: the dojo, the rooftops, the laundry and the castle. Hide in the curtains when the guard lights swing over, or let them see you and dodge the shot. Bounce on springs, skid on fresh wax and cross tiles that crack under him. Ring a gong and the guards see stars. Ride the wind over the rooftops, fight the laundry belts and lean on walls that spin him somewhere else. And once in every world, run, because a vacuum the size of a truck is right behind him.
 
 Every level has three stripes to earn: get out, grab all the gold in one run, and beat the clock. Gold unlocks six more pairs of shoes, and each pair changes how he moves. Race a ghost of your own best run. Then find out what the shoes were for.
 
 FEATURES
-Twenty four levels in four worlds, with a tutorial at the start
+Thirty two levels in four worlds, with a tutorial at the start
 Seven pairs of shoes that change how he moves
 Guard lights you can hide from, outrun or dodge
+A chase in every world with a giant vacuum on his heels
 No deaths and no game over
 Best times, three stripes a level and a ghost to race
 A clumsiness setting, from off to a lot

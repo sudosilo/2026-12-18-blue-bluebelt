@@ -1,6 +1,6 @@
 /* BLUE PHONE EDIT: Blue Belt engine. Pure game rules, no drawing, so every level can be checked by a solver. */
 const BBEngine=(()=>{
-const G=0.022,MAXF=0.5,ACC_G=0.014,ACC_A=0.013,MAXV=0.2,JUMP=0.24,HOLD=16,THRUST=0.02,WJX=0.13,WJY=0.26,SLIDE=0.07,SPLAT=7,SPRING=0.62,WOB=40;
+const G=0.022,MAXF=0.5,ACC_G=0.014,ACC_A=0.013,MAXV=0.2,JUMP=0.24,HOLD=16,THRUST=0.02,WJX=0.13,WJY=0.26,SLIDE=0.07,SPLAT=7,SPRING=0.62,WOB=40,BELT=.075;
 const SHOES=[
 {id:'big',name:'Two Sizes Too Big',cost:0,color:'#2f7de1',about:'The only pair he could find.',trip:1,lose:.45},
 {id:'flip',name:'Flip Flops',cost:12,color:'#19a7a0',about:'Trips half as often. They fly off almost every time he falls.',trip:.5,lose:.9},
@@ -20,18 +20,19 @@ function make(def,opt){
 opt=opt||{};
 const rnd=opt.rnd||Math.random,emit=opt.emit||(()=>{}),shoeType=opt.shoe||SHOES[0],clumsy=opt.clumsy===undefined?1:opt.clumsy;
 const m=def.map,ROWS=m.length,COLS=m[0].length;
-const g={def,ROWS,COLS,grid:[],turrets:[],bullets:[],golds:[],robots:[],crumble:new Map(),switchOn:false,shoe:null,tick:0,time:0,started:false,won:false,ouches:0,saves:0,shoeType,hidden:false,p:null,sinceTrip:0};
+const g={def,ROWS,COLS,grid:[],turrets:[],bullets:[],golds:[],robots:[],crumble:new Map(),switchOn:false,shoe:null,tick:0,time:0,started:false,won:false,ouches:0,saves:0,shoeType,hidden:false,p:null,sinceTrip:0,blind:0,chase:null,doors:{}};
 let sx=1,sy=ROWS-2;
 for(let y=0;y<ROWS;y++){g.grid[y]=[];for(let x=0;x<COLS;x++){let c=m[y][x];
 if(c==='P'){sx=x;sy=y;c='.'}
 else if(c==='G'){g.golds.push({x:x+.5,y:y+.5,got:false});c='.'}
 else if(c==='T'){g.turrets.push({x:x+.5,y:y+.5,base:Math.PI/2,ph:x*.7+y,see:0,cd:0,ang:Math.PI/2,lit:false});c='.'}
 else if(c==='R'){g.robots.push({x:x+.5,y:y+1,dir:1,stun:0});c='.'}
+else if(c>='1'&&c<='5')(g.doors[c]=g.doors[c]||[]).push([x,y]);
 if(c==='.'&&m[y][x]!=='.'){const h=(a,b)=>(m[b]||'')[a]==='H',l=h(x-1,y),r=h(x+1,y);if((l&&r)||((l||r)&&(h(x,y-1)||h(x,y+1))))c='H'}
 g.grid[y][x]=c}}
-const p=g.p={x:sx+.2,y:sy+.1,w:.6,h:.9,vx:0,vy:0,hold:0,peak:sy,ground:false,wall:0,face:1,down:0,downKind:'',run:0,coyote:0,buf:0,inv:0,sprung:false,on:'',squash:0,wob:0};
+const p=g.p={x:sx+.2,y:sy+.1,w:.6,h:.9,vx:0,vy:0,hold:0,peak:sy,ground:false,wall:0,face:1,down:0,downKind:'',run:0,coyote:0,buf:0,inv:0,sprung:false,on:'',squash:0,wob:0,tp:0};
 const tile=g.tile=(x,y)=>(x<0||y<0||x>=COLS||y>=ROWS)?'#':g.grid[y][x];
-const solid=g.solid=(x,y)=>{const t=tile(x,y);return t==='#'||t==='I'||(t==='C'&&!(g.crumble.get(y*COLS+x)<0))};
+const solid=g.solid=(x,y)=>{const t=tile(x,y);return t==='#'||t==='I'||t==='>'||t==='<'||(t==='C'&&!(g.crumble.get(y*COLS+x)<0))};
 g.ouch=(kind,dur,msg)=>{g.ouches++;p.down=dur;p.downKind=kind;p.inv=dur+45;emit('ouch',{kind,msg});
 if(!g.shoe&&(kind==='trip'||kind==='splat')&&rnd()<shoeType.lose*(clumsy?1:0)){g.shoe={x:p.x+p.w/2,y:p.y+p.h*.7,vx:(rnd()<.5?-1:1)*(.08+rnd()*.08),vy:-.3,rest:false,spin:0};emit('shoeoff',{msg:'Lost a shoe. He needs that later'})}};
 const pick=a=>a[Math.floor(rnd()*a.length)];
@@ -49,6 +50,9 @@ function touchWall(d){const c=Math.floor(d>0?p.x+p.w+.03:p.x-.03);for(let r=Math
 const los=(ax,ay,bx,by)=>{const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d*4);for(let i=1;i<n;i++){const t=i/n;if(solid(Math.floor(ax+(bx-ax)*t),Math.floor(ay+(by-ay)*t)))return false}return true};
 /* BLUE PHONE EDIT: a stumble gives fair warning, and a fresh jump press catches it */
 g.press=()=>{p.buf=8;if(p.wob>0){p.wob=0;g.sinceTrip=0;g.saves++;emit('save',{n:g.saves})}};
+/* BLUE PHONE EDIT: the big vacuum. It never kills him, it spits him back to the start of the run. */
+if(def.chase)g.chase={dir:def.chase.dir||1,v:def.chase.v*(opt.rush||1),t:0,x:0};
+const homeC=()=>{const c=g.chase;c.t=0;c.x=sx+.5-c.dir*11};if(g.chase)homeC();
 /* one tick of the ninja alone */
 g.stepBody=(L,R,J)=>{
 if(p.buf>0)p.buf--;if(p.inv>0)p.inv--;if(p.squash>0)p.squash--;
@@ -66,8 +70,14 @@ if(p.hold>0){if(J||p.hold>HOLD-4){p.vy-=THRUST;p.hold--}else{p.hold=0;if(p.vy<0)
 p.sliding=false;
 if(p.wall&&((p.wall===1&&R)||(p.wall===-1&&L))){if(p.vy>SLIDE)p.vy=SLIDE;if(p.vy>0){p.peak=Math.max(p.peak,p.y-2);p.sliding=true}}
 if(p.ground)p.peak=p.y}
+/* wind lifts him, and he never lands hard out of it */
+const mid=tile(Math.floor(p.x+p.w/2),Math.floor(p.y+p.h/2));
+if(mid==='W'){p.vy-=.04;if(p.vy<-.2)p.vy=-.2;p.peak=p.y}
 p.vy+=(p.vy>0&&shoeType.float)?G*shoeType.float:G;const mf=shoeType.float?MAXF*.5:MAXF;if(p.vy>mf)p.vy=mf;
-moveX();moveY();
+const ride=p.ground?(p.on==='>'?BELT:p.on==='<'?-BELT:0):0;p.vx+=ride;moveX();if(p.vx!==0)p.vx-=ride;moveY();
+/* a revolving wall swaps him to its twin */
+const dx=Math.floor(p.x+p.w/2),dy=Math.floor(p.y+p.h/2),dt=tile(dx,dy);
+if(dt>='1'&&dt<='5'){if(p.tp<=0){const q=g.doors[dt].find(v=>v[0]!==dx||v[1]!==dy);if(q){emit('revolve',{x:dx,y:dy});p.x=q[0]+.2;p.y=q[1]+.0999;p.peak=p.y;p.vy=Math.min(p.vy,0);p.tp=12;emit('revolve',{x:q[0],y:q[1]})}}else p.tp=12}else if(p.tp>0)p.tp--;
 if(p.ground)p.run+=Math.abs(p.vx)*2.2;
 /* springs */
 const bx=Math.floor(p.x+p.w/2),by=Math.floor(p.y+p.h-.05);
@@ -84,9 +94,13 @@ if(p.wob>0){if(p.down>0)p.wob=0;else if(--p.wob===0){g.sinceTrip=0;if(p.ground){
 for(const [i,v] of g.crumble){const n=v-1;if(n===0){g.crumble.set(i,-1);emit('crumble',{x:i%COLS,y:Math.floor(i/COLS)})}
 else if(n<-170){const x=i%COLS,y=Math.floor(i/COLS);if(!(p.x<x+1&&p.x+p.w>x&&p.y<y+1&&p.y+p.h>y))g.crumble.delete(i)}else g.crumble.set(i,n)}
 const pcx=p.x+p.w/2,pcy=p.y+p.h/2;
+if(g.blind>0)g.blind--;
+const c=g.chase;if(c&&g.started){c.t++;if(c.t>60){c.x+=c.dir*c.v;const far=pcx-c.dir*15;if((far-c.x)*c.dir>0)c.x=far}
+if((pcx-c.x)*c.dir<1.5){g.ouches++;p.x=sx+.2;p.y=sy+.1;p.vx=0;p.vy=0;p.down=30;p.downKind='splat';p.inv=80;p.wob=0;p.peak=p.y;g.shoe=null;homeC();emit('sucked',{msg:'Vacuumed up. Spat out where he started'});return}}
 g.hidden=tile(Math.floor(pcx),Math.floor(pcy))==='H';
 for(let y=Math.floor(p.y);y<=Math.floor(p.y+p.h-.001);y++)for(let x=Math.floor(p.x);x<=Math.floor(p.x+p.w-.001);x++){const t=tile(x,y);
 if(t==='^'&&p.down<=0&&p.inv<=0&&p.y+p.h>y+.4){p.vy=-.3;p.vx=-p.face*.08;g.ouch('spike',35,pick(SPIKE))}
+if(t==='O'&&g.blind<200){g.blind=300;emit('gong',{x,y})}
 if(t==='S'&&!g.switchOn){g.switchOn=true;g.grid[y][x]='s';emit('switch',{x,y})}
 if(t==='D'&&!g.won){if(g.switchOn&&!g.shoe){g.won=true;emit('win');return}
 if(g.tick%90===0)emit('hint',{msg:g.switchOn?'Not leaving without that shoe':'Locked. Find the blue switch'})}}
@@ -101,7 +115,7 @@ if(Math.abs(pcx-r.x)<.68&&p.y+p.h>r.y-.45&&p.y<r.y){if(p.vy>.04&&p.y+p.h<r.y-.02
 else if(r.stun<=0&&p.down<=0&&p.inv<=0){p.vx=(pcx<r.x?-1:1)*.16;p.vy=-.2;g.ouch('trip',40,pick(ROBOT));r.dir*=-1}}});
 const need=25*(shoeType.quiet||1);
 g.turrets.forEach(t=>{t.ang=t.base+Math.sin(g.tick*.018+t.ph)*1.25;const dx=pcx-t.x,dy=pcy-t.y,d=Math.hypot(dx,dy)||1;let a=Math.atan2(dy,dx)-t.ang;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;
-const was=t.lit;t.lit=!g.hidden&&d<9&&Math.abs(a)<.33&&los(t.x,t.y,pcx,pcy);
+const was=t.lit;t.lit=g.blind<=0&&!g.hidden&&d<9&&Math.abs(a)<.33&&los(t.x,t.y,pcx,pcy);
 if(t.lit){if(!was&&t.see<2)emit('spotted');t.see++;t.base+=a*.04}else{t.see=Math.max(0,t.see-1);let b=Math.PI/2-t.base;t.base+=b*.004}
 t.need=need;if(t.cd>0)t.cd--;
 if(t.see>need&&t.cd<=0){t.cd=55;g.bullets.push({x:t.x,y:t.y,vx:dx/d*.17,vy:dy/d*.17,life:200});emit('shoot')}});

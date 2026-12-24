@@ -1,6 +1,6 @@
 /* BLUE PHONE EDIT: all sound is made on the spot, no audio files. */
 const BBAudio=(()=>{
-let ac=null,master,mus,sfx,noise,timer=null,nextT=0,stepN=0,world=0,on={sound:true,music:true},paused=true,quiet=false;
+let ac=null,master,mus,sfx,noise,timer=null,nextT=0,stepN=0,world=0,rush=false,on={sound:true,music:true},paused=true,quiet=false;
 function init(){if(ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}
 master=ac.createGain();master.gain.value=quiet?0:.55;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination);
 mus=ac.createGain();mus.gain.value=on.music?.34:0;mus.connect(master);sfx=ac.createGain();sfx.gain.value=on.sound?1:0;sfx.connect(master);
@@ -21,6 +21,9 @@ spring:t=>{tone(sfx,'sine',160,760,t,.2,.4);tone(sfx,'sine',420,900,t+.08,.18,.1
 stomp:t=>{tone(sfx,'square',220,70,t,.2,.14);tone(sfx,'sine',500,250,t+.05,.2,.12)},
 honk:t=>{tone(sfx,'square',330,300,t,.11,.07)},
 shoeoff:t=>tone(sfx,'sine',900,300,t+.1,.4,.22),shoeon:t=>{tone(sfx,'triangle',500,500,t,.08,.2);tone(sfx,'triangle',750,750,t+.07,.12,.2)},
+gong:t=>{[98,147,233,311,466].forEach((f,i)=>tone(sfx,'sine',f*1.02,f,t,1.7-i*.22,.3/(1+i*.5)));hiss(sfx,1200,t,.09,.3)},
+revolve:t=>{hiss(sfx,700,t,.18,.3);tone(sfx,'triangle',240,520,t,.16,.2)},
+sucked:t=>{tone(sfx,'sawtooth',90,900,t,.34,.16);hiss(sfx,900,t,.34,.4);tone(sfx,'sine',700,160,t+.36,.16,.4);ow(t+.5,230)},
 ouch:t=>{hiss(sfx,200,t,.12,.5);ow(t+.03,190+Math.random()*70)},
 win:t=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(sfx,'triangle',f,f,t+i*.1,.26,.24)),wobble:t=>{tone(sfx,'sine',520,360,t,.1,.2);tone(sfx,'sine',520,330,t+.13,.12,.2)},save:t=>{tone(sfx,'triangle',520,780,t,.1,.25);tone(sfx,'triangle',780,1170,t+.08,.16,.22)},
 ui:t=>tone(sfx,'triangle',620,620,t,.05,.14)};
@@ -37,7 +40,8 @@ if(l!=='.'&&turn!==3){const f=hz(m,+l)*(turn===2?2:1);tone(mus,'triangle',f*2,f*
 if(k!=='.')tone(mus,'sine',hz(m,+k)/2,hz(m,+k)/2,nextT,.36,.55);
 if(turn===3&&i%4===2)tone(mus,'triangle',hz(m,(i/2)%5|0)*2,hz(m,(i/2)%5|0)*2,nextT,.2,.2);
 if(i%8===4)hiss(mus,2400,nextT,.05,.16);if(i%4===2)hiss(mus,7000,nextT,.03,.07);
-nextT+=m.b;stepN++}}
+if(rush){tone(mus,'sawtooth',i%8<4?55:58,i%8<4?55:58,nextT,.09,.3);if(i%2===0)hiss(mus,160,nextT,.06,.9)}
+nextT+=rush?m.b*.74:m.b;stepN++}}
 ['pointerup','touchend','keydown','click'].forEach(e=>addEventListener(e,wake,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume().catch(()=>{})});
-return{mute(v){quiet=v;if(ac)master.gain.setTargetAtTime(v?0:.55,ac.currentTime,.02)},play(n,a){if(ac&&ac.state==='running'&&on.sound&&S[n])S[n](ac.currentTime,a)},set(k,v){on[k]=v;if(ac)(k==='music'?mus:sfx).gain.setTargetAtTime(v?(k==='music'?.34:1):0,ac.currentTime,.03)},world(w){if(w!==world){world=w;stepN=0}},pause(v){paused=v}}})();
+return{mute(v){quiet=v;if(ac)master.gain.setTargetAtTime(v?0:.55,ac.currentTime,.02)},play(n,a){if(ac&&ac.state==='running'&&on.sound&&S[n])S[n](ac.currentTime,a)},set(k,v){on[k]=v;if(ac)(k==='music'?mus:sfx).gain.setTargetAtTime(v?(k==='music'?.34:1):0,ac.currentTime,.03)},world(w){if(w!==world){world=w;stepN=0}},pause(v){paused=v},rush(v){rush=v}}})();
