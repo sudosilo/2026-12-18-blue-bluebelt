@@ -21,6 +21,8 @@ spring:t=>{tone(sfx,'sine',160,760,t,.2,.4);tone(sfx,'sine',420,900,t+.08,.18,.1
 stomp:t=>{tone(sfx,'square',220,70,t,.2,.14);tone(sfx,'sine',500,250,t+.05,.2,.12)},
 honk:t=>{tone(sfx,'square',330,300,t,.11,.07)},
 shoeoff:t=>tone(sfx,'sine',900,300,t+.1,.4,.22),shoeon:t=>{tone(sfx,'triangle',500,500,t,.08,.2);tone(sfx,'triangle',750,750,t+.07,.12,.2)},
+throw:t=>hiss(sfx,2600,t,.11,.22,1.4),clink:t=>{tone(sfx,'square',2100,1700,t,.05,.07);hiss(sfx,5200,t,.04,.14,3)},hit:t=>{tone(sfx,'square',520,180,t,.12,.2);tone(sfx,'triangle',1040,1560,t+.05,.14,.2)},smoke:t=>{hiss(sfx,500,t,.5,.4);hiss(sfx,1500,t,.25,.25)},grab:t=>tone(sfx,'triangle',360,620,t,.08,.2),drop:t=>tone(sfx,'triangle',480,260,t,.1,.18),boxed:t=>{hiss(sfx,180,t,.12,.5);tone(sfx,'sine',120,60,t,.12,.4)},belt:t=>[659,784,988,1319].forEach((f,i)=>tone(sfx,'triangle',f,f,t+i*.07,.2,.22)),
+smash:(t,n)=>{hiss(sfx,220,t+.1,.16,.6);tone(sfx,'sine',140,50,t+.1,.2,.6);const k=Math.pow(2,(n||2)*2/12);[392,494,587].forEach((f,i)=>tone(sfx,'triangle',f*k,f*k,t+.14+i*.06,.26,.22))},
 gong:t=>{[98,147,233,311,466].forEach((f,i)=>tone(sfx,'sine',f*1.02,f,t,1.7-i*.22,.3/(1+i*.5)));hiss(sfx,1200,t,.09,.3)},
 revolve:t=>{hiss(sfx,700,t,.18,.3);tone(sfx,'triangle',240,520,t,.16,.2)},
 sucked:t=>{tone(sfx,'sawtooth',90,900,t,.34,.16);hiss(sfx,900,t,.34,.4);tone(sfx,'sine',700,160,t+.36,.16,.4);ow(t+.5,230)},

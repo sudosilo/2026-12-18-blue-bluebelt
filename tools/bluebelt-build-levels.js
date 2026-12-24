@@ -75,7 +75,26 @@ for(const [x,y] of [[13,22],[17,13],[34,14],[55-1,23],[63,21],[75,16],[99,18],[1
 b.p('T',[14,1],[35,1],[50,1],[70,1],[92,1],[108,1],[124,1],[122,20],[66,36-18]).p('R',[14,33],[20,15],[35,33],[36,16],[66,23],[76,18],[102,20],[104,10],[112,25],[70,38],[96,38]).r(32,38,5,1,'^').r(62,38,5,1,'^').r(88,38,5,1,'^')
 .p('S',[106,10]).p('D',[126,32]).p('G',[12,33],[24,29],[4,19],[22,7],[33,33],[46,29],[60-1,25],[46,20],[48,12],[64,32],[75,28],[78,18],[63,13],[89,15],[101,29],[116,25],[118,14],[127,38]);
 b.sign(120,30.4,'Smells like noodles');L.push(b.out('The Reason For Shoes'))}
+/* BLUE PHONE EDIT: the training levels. Each one goes in right after the level named first. */
+const ins=(after,lv)=>L.splice(L.findIndex(l=>l.name===after)+1,0,lv);
+{const b=new B(56,17);b.p('P',[2,15]).p('*',[6,15],[8,15],[22,15]).p('A',[14,15]).r(18,12,6).p('A',[23,11]).r(29,9,5,7).p('A',[38,15]).r(40,11,6,1,'-').p('A',[45,10]).p('G',[11,13],[20,11],[31,8],[36,13],[43,10],[49,12]).p('D',[53,15]);
+b.sign(5,12,'Pick up a star. Throw it at a dummy');b.sign(31,5.6,'Stars can be picked up again');ins('Curtain Call',b.out('Star Pupil'))}
+{const b=new B(62,17);b.p('P',[2,15]).p('X',[8,15],[34,15]).r(14,11,8).r(27,13,3,3).r(38,10,9).r(50,12,3,4).p('G',[11,13],[16,10],[20,10],[28,12],[41,9],[45,9],[51,11],[56,14]).p('S',[43,9]).p('D',[59,15]).p('R',[24,15]);
+b.sign(8,11.6,'Stand by the box and press GRAB');b.sign(34,11.8,'Put it down and stand on it');ins('Tall Order',b.out('Heavy Lifting'))}
+{const b=new B(74,18);b.r(1,13,10,4).r(14,15,16,2).r(33,12,9,5).r(45,15,14,2).r(62,11,11,6).p('B',[12,16],[31,16],[43,16],[60,16]).p('P',[2,12]).p('K',[5,12],[35,11],[47,14]).p('T',[17,1],[24,1],[37,1],[49,1],[55,1],[66,1]).p('R',[22,14],[52,14]).p('G',[9,12],[18,14],[27,14],[37,9],[41,11],[50,14],[57,14],[64,8],[70,10]).p('S',[40,11]).p('D',[70,10]);b.g[10][70]='D';b.p('G',[67,10]);
+b.sign(6,9.4,'Smoke. Nobody sees him in it');ins('Loose Tiles',b.out('Smoke Break'))}
+{const b=new B(34,56);b.p('P',[3,5]).p('U',[7,5]).r(1,6,11).r(20,13,8,1,'-').r(6,20,7,1,'-').r(22,27,7,1,'C').r(3,34,8,1,'-').r(18,41,9,1,'-').r(7,47,6,1,'C').p('G',[15,10],[23,12],[9,19],[16,24],[25,26],[6,33],[14,37],[22,40],[10,46],[30,50]).p('S',[24,40]).p('D',[30,54]).r(13,54,8,1,'^').p('T',[16,1]).p('B',[26,54],[4,54]);
+b.sign(7,2.6,'Hold the umbrella and float');ins('Awning Bounce',b.out('Soft Landing'))}
+{const b=new B(80,19);b.p('P',[2,17]).r(8,14,10,1,'>').r(22,11,8,1,'<').r(33,14,10,1,'>').r(46,10,3,8).r(52,13,9,1,'<').r(64,9,8,1).p('X',[6,17],[31,17],[55,17]).p('*',[12,13],[36,13],[50,17]).p('T',[26,1],[57,1]).p('R',[24,17],[40,17],[68,8]).p('B',[44,17],[62,17]).r(19,17,3,1,'^').p('G',[10,13],[16,13],[25,10],[28,10],[38,13],[47,9],[54,12],[60,12],[66,8],[71,13]).p('S',[70,8]).p('D',[76,17]);
+b.sign(5,12.4,'A star can flip a switch from far away');ins('Conveyor Day',b.out('Lost And Found'))}
+{const b=new B(88,18);b.p('P',[2,16]).r(10,12,8).r(20,8,8).r(32,12,9).r(46,9,3,8).r(51,12,8).r(63,8,9).r(74,12,8).p('K',[6,16],[35,11],[65,7]).p('*',[13,11],[54,11]).p('T',[14,1],[24,1],[36,1],[55,1],[67,1],[78,1],[30,13]).p('R',[16,16],[28,16],[40,16],[56,16],[70,16]).r(22,5,3,3,'H').r(76,9,3,3,'H').p('G',[11,11],[17,11],[23,7],[27,7],[39,11],[47,8],[57,11],[70,7],[80,11],[42,16]).p('S',[68,7]).p('D',[85,16]);ins('Night Shift',b.out('Quiet Hours'))}
+{const b=new B(64,26);b.p('P',[2,24]).p('*',[5,24],[30,14],[44,20]).p('X',[9,24]).p('K',[24,24]).r(12,20,10).r(26,15,9).r(8,10,12).r(24,6,8,1,'-').r(38,21,12).r(44,12,8,1,'C').r(55,16,8).r(38,8,5,1,'-').p('B',[36,24],[53,24],[22,24]).p('T',[14,1],[28,1],[47,1],[58,1],[42,13]).p('R',[18,19],[46,20],[14,9]).p('G',[14,19],[20,19],[28,14],[33,14],[10,9],[18,9],[28,5],[40,7],[48,11],[41,20],[57,15],[61,24]).p('S',[12,9]).p('D',[60,15]);b.r(30,24,4,1,'^');ins('Guard Change',b.out('Night Class'))}
+{const b=new B(70,22);b.p('P',[2,20]).p('U',[5,20]).p('*',[8,20],[40,12]).r(10,16,7).p('1',[16,15],[34,20]).p('2',[30,20],[60,8]).r(22,1,2,14).r(23,14,8).r(38,13,9).r(50,9,14).p('X',[27,13],[53,20]).p('K',[43,12]).p('T',[12,1],[30,1],[42,1],[56,1]).p('R',[26,13],[44,20],[56,8]).r(47,20,4,1,'^').p('B',[19,20],[36,20],[66,20]).p('G',[12,15],[25,13],[29,13],[33,17],[40,10],[45,12],[52,8],[63,8],[60,17],[14,20]).p('S',[52,8]).p('D',[67,20]);b.g[20][66]='.';b.p('B',[64,20]);b.p('G',[54,8]);
+ins('The Wrong Wall',b.out('Old Habits'))}
+/* belts to find and things to use, placed by tools/bluebelt-place.js where the solver proved he can stand */
+const EXTRA=fs.existsSync(__dirname+'/bluebelt-extras.json')?JSON.parse(fs.readFileSync(__dirname+'/bluebelt-extras.json')):{};
+if(!process.env.BARE)L.forEach(l=>(EXTRA[l.name]||[]).forEach(([c,x,y])=>{if(l.map[y][x]!=='.')throw l.name+' extra on '+l.map[y][x]+' at '+x+','+y;l.map[y]=l.map[y].slice(0,x)+c+l.map[y].slice(x+1)}));
 const W=['The Dojo','The Rooftops','The Laundry','The Castle'];
-L.forEach((l,i)=>{l.world=Math.floor(i/8);const w=l.map[0].length;l.map.forEach((r,y)=>{if(r.length!==w)throw l.name+y});const s=l.map.join('');for(const c of 'PSD')if(s.split(c).length!==2)throw l.name+' needs one '+c;});
-if(L.length!==32)throw L.length;
+L.forEach((l,i)=>{l.world=Math.floor(i/10);const w=l.map[0].length;l.map.forEach((r,y)=>{if(r.length!==w)throw l.name+y});const s=l.map.join('');for(const c of s.includes('A')?'PD':'PSD')if(s.split(c).length!==2)throw l.name+' needs one '+c;});
+if(L.length!==40)throw L.length;
 module.exports={L,W};

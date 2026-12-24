@@ -1,6 +1,8 @@
 // Plays every level with the real engine: proves gold, switch and door reachable without touching a spike, finds dead ends, sets par.
 const E=require('../src/bluebelt-engine.js');const {L}=require('./bluebelt-build-levels.js');const fs=require('fs');
-const only=process.argv[2];const par={};let bad=0;
+const only=process.argv[2];
+/* a dummy is something to stand near, so the solver walks to every one. The last one stands in for the switch. */
+L.forEach(l=>{const n=l.map.join('').split('A').length-1;if(n){let k=0;l.map=l.map.map(r=>r.replace(/A/g,()=>++k===n?'S':'G'))}});const par={};let bad=0;
 const ACT=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,0,1],[0,1,1]];const K=4;
 function key(p){return Math.floor(p.x*2.5)+','+Math.floor(p.y*2.5)+','+Math.round(p.vx*14)+','+Math.round(p.vy*9)+','+(p.ground?1:0)+(p.hold>0?1+(p.hold>8?1:0):0)}
 function search(def,start,allowSpike){const g=E.make(def,{rnd:()=>.99,clumsy:0});const W=g.COLS;
@@ -29,7 +31,7 @@ let stuck='';if(!miss.length){const names=Object.keys(r.hit);const seen={};for(c
 const k=Object.keys(seen);if(k.length)stuck=' DEAD ENDS '+k.length+': '+k.slice(0,8).map(q=>q+'>'+[...seen[q]].slice(0,3)).join(' ')}
 let t='';if('S'in r.hit&&'D'in r.hit){const a=r.depth(r.hit.S);const r2=search(def,{...r.nodes[r.hit.S]});const b=r2.depth(r2.hit.D);const best=(a+b)/60;par[def.name]=Math.ceil(best*2+4);t=' best '+best.toFixed(1)+'s par '+par[def.name]}
 if(!miss.length){const seq=(R,n)=>{const o=[];while(R.par[n]>=0){o.push([R.act[n],n]);n=R.par[n]}return o.reverse().map(q=>q[0])};
-const r2=search(def,{...r.nodes[r.hit.S]});const g=E.make(def,{rnd:()=>.99,clumsy:0,rush:1.2,emit:e=>{if(e==='sucked')spat++}});g.turrets=[];g.robots=[];let spat=0;
+const r2=search(def,{...r.nodes[r.hit.S]});const g=E.make(def,{rnd:()=>.99,clumsy:0,rush:1.2,emit:e=>{if(e==='sucked')spat++}});g.turrets=[];g.robots=[];g.items=[];let spat=0;
 for(const a of [...seq(r,r.hit.S),...seq(r2,r2.hit.D)]){const [l,rr,j]=ACT[a];if(j&&g.p.hold<=0)g.press();for(let k=0;k<K;k++){g.step(l,rr,j);let n=0;while(g.p.down>0&&n++<80)g.step(0,0,0)}}
 if(spat)stuck+=' CAUGHT BY THE VACUUM';if(!g.won)stuck+=' REPLAY DID NOT WIN'+(g.switchOn?' after switch':'');else t+=' replay won'}
 if(miss.length||stuck)bad++;
