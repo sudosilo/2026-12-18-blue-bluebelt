@@ -3,12 +3,12 @@ const BBEngine=(()=>{
 const G=0.022,MAXF=0.5,ACC_G=0.014,ACC_A=0.013,MAXV=0.2,JUMP=0.24,HOLD=16,THRUST=0.02,WJX=0.13,WJY=0.26,SLIDE=0.07,SPLAT=7,SPRING=0.62,WOB=40,BELT=.075;
 const SHOES=[
 {id:'big',name:'Two Sizes Too Big',cost:0,color:'#2f7de1',about:'The only pair he could find.',trip:1,lose:.45},
-{id:'flip',name:'Flip Flops',cost:12,color:'#19a7a0',about:'Trips half as often. They fly off almost every time he falls.',trip:.5,lose:.9},
-{id:'bunny',name:'Bunny Slippers',cost:30,color:'#f29bb8',about:'So quiet that guards take twice as long to notice. Slides a little.',trip:1,lose:.45,quiet:2,fric:.92},
-{id:'skate',name:'Roller Skates',cost:55,color:'#e0563b',about:'Much faster. Stopping is a separate skill.',trip:1.4,lose:.1,fast:1.25,fric:.975},
-{id:'moon',name:'Moon Boots',cost:85,color:'#8a94a6',about:'Floats down slowly and never lands hard.',trip:.8,lose:.2,float:.62,soft:true},
-{id:'clown',name:'Clown Shoes',cost:120,color:'#e8b923',about:'Trips constantly and honks. Jumps higher, for some reason.',trip:3.5,lose:.6,jump:1.08,honk:true},
-{id:'ninja',name:'Shoes That Fit',cost:160,color:'#1b3f7a',about:'He never trips. It is a little unsettling.',trip:0,lose:0}
+{id:'flip',name:'Flip Flops',cost:20,color:'#19a7a0',about:'Trips half as often. They fly off almost every time he falls.',trip:.5,lose:.9},
+{id:'bunny',name:'Bunny Slippers',cost:55,color:'#f29bb8',about:'So quiet that guards take twice as long to notice. Slides a little.',trip:1,lose:.45,quiet:2,fric:.92},
+{id:'skate',name:'Roller Skates',cost:100,color:'#e0563b',about:'Much faster. Stopping is a separate skill.',trip:1.4,lose:.1,fast:1.25,fric:.975},
+{id:'moon',name:'Moon Boots',cost:155,color:'#8a94a6',about:'Floats down slowly and never lands hard.',trip:.8,lose:.2,float:.62,soft:true},
+{id:'clown',name:'Clown Shoes',cost:215,color:'#e8b923',about:'Trips constantly and honks. Jumps higher, for some reason.',trip:3.5,lose:.6,jump:1.08,honk:true},
+{id:'ninja',name:'Shoes That Fit',cost:290,color:'#1b3f7a',about:'He never trips. It is a little unsettling.',trip:0,lose:0}
 ];
 const LUCK=["Landed on a pile of laundry","A pigeon broke the fall","Pants snagged a nail on the way down","Bounced off a convenient mattress","Fell on his own hat","Rolled it off like he meant it","Somehow landed on a pillow shipment","A cardboard box took the hit","Slipped, spun, and stuck the landing by accident","Belt caught a hook. Lucky"];
 const TRIP=["Tripped on nothing","Stepped on his own belt","These shoes are two sizes too big","Wrong shoes. Needs them later though","Shoe folded under his foot","Ninjas do not carry shoes. So he wears them. Badly","Kicked his own ankle","Waved at someone who was not waving at him"];
@@ -22,7 +22,7 @@ function make(def,opt){
 opt=opt||{};
 const rnd=opt.rnd||Math.random,emit=opt.emit||(()=>{}),shoeType=opt.shoe||SHOES[0],clumsy=opt.clumsy===undefined?1:opt.clumsy;
 const m=def.map,ROWS=m.length,COLS=m[0].length;
-const g={def,ROWS,COLS,grid:[],turrets:[],bullets:[],golds:[],robots:[],crumble:new Map(),switchOn:false,shoe:null,tick:0,time:0,started:false,won:false,ouches:0,saves:0,shoeType,hidden:false,p:null,sinceTrip:0,blind:0,items:[],held:null,clouds:[],dummies:0,belt:null,gotBelt:false,aim:opt.aim===undefined?.05:opt.aim,chase:null,doors:{}};
+const g={def,ROWS,COLS,grid:[],turrets:[],bullets:[],golds:[],robots:[],crumble:new Map(),switchOn:false,shoe:null,tick:0,time:0,started:false,won:false,ouches:0,saves:0,shoeType,hidden:false,p:null,sinceTrip:0,blind:0,items:[],held:null,clouds:[],dummies:0,belt:null,gotBelt:false,aim:opt.aim===undefined?.05:opt.aim,chase:null,doors:{},marks:[]};
 let sx=1,sy=ROWS-2;
 for(let y=0;y<ROWS;y++){g.grid[y]=[];for(let x=0;x<COLS;x++){let c=m[y][x];
 if(c==='P'){sx=x;sy=y;c='.'}
@@ -30,6 +30,7 @@ else if(c==='G'){g.golds.push({x:x+.5,y:y+.5,got:false});c='.'}
 else if(c==='T'){g.turrets.push({x:x+.5,y:y+.5,base:Math.PI/2,ph:x*.7+y,see:0,cd:0,ang:Math.PI/2,lit:false});c='.'}
 else if(c==='R'){g.robots.push({x:x+.5,y:y+1,dir:1,stun:0});c='.'}
 else if(ITEM[c]){g.items.push({kind:ITEM[c],x:x+.5,y:y+.72,hx:x+.5,hy:y+.72,vx:0,vy:0,rest:true,spin:0,away:0,wait:0});c='.'}
+else if(c==='M'){g.marks.push({x:x+.5,y:y+1,on:false});c='.'}
 else if(c==='Z'){g.belt={x:x+.5,y:y+.5};c='.'}
 else if(c==='A')g.dummies++;
 else if(c>='1'&&c<='5')(g.doors[c]=g.doors[c]||[]).push([x,y]);
@@ -138,8 +139,10 @@ for(const [i,v] of g.crumble){const n=v-1;if(n===0){g.crumble.set(i,-1);emit('cr
 else if(n<-170){const x=i%COLS,y=Math.floor(i/COLS);if(!(p.x<x+1&&p.x+p.w>x&&p.y<y+1&&p.y+p.h>y))g.crumble.delete(i)}else g.crumble.set(i,n)}
 const pcx=p.x+p.w/2,pcy=p.y+p.h/2;
 if(g.blind>0)g.blind--;
+/* a blue mat he has stood on is where the big vacuum spits him out from then on */
+for(const q of g.marks)if(!q.on&&(pcx-q.x)*(g.chase?g.chase.dir:1)>-.6&&Math.abs(pcx-q.x)<3&&p.ground){q.on=true;sx=Math.floor(q.x);sy=q.y-1;emit('mark',{x:q.x,y:q.y})}
 const c=g.chase;if(c&&g.started){c.t++;if(c.t>60){if(c.stall>0)c.stall--;else c.x+=c.dir*c.v;const far=pcx-c.dir*15;if((far-c.x)*c.dir>0)c.x=far}
-if((pcx-c.x)*c.dir<1.5){g.ouches++;p.x=sx+.2;p.y=sy+.1;p.vx=0;p.vy=0;p.down=30;p.downKind='splat';p.inv=80;p.wob=0;p.peak=p.y;g.shoe=null;homeC();emit('sucked',{msg:'Vacuumed up. Spat out where he started'});return}}
+if((pcx-c.x)*c.dir<1.5){g.ouches++;p.x=sx+.2;p.y=sy+.1;p.vx=0;p.vy=0;p.down=30;p.downKind='splat';p.inv=80;p.wob=0;p.peak=p.y;g.shoe=null;homeC();emit('sucked',{msg:g.marks.some(q=>q.on)?'Vacuumed up. Spat out at the blue mat':'Vacuumed up. Spat out where he started'});return}}
 g.hidden=tile(Math.floor(pcx),Math.floor(pcy))==='H'||g.clouds.some(q=>Math.hypot(q.x-pcx,q.y-pcy)<2.1);
 for(let y=Math.floor(p.y);y<=Math.floor(p.y+p.h-.001);y++)for(let x=Math.floor(p.x);x<=Math.floor(p.x+p.w-.001);x++){const t=tile(x,y);
 if(t==='^'&&p.down<=0&&p.inv<=0&&p.y+p.h>y+.4){p.vy=-.3;p.vx=-p.face*.08;g.ouch('spike',35,pick(SPIKE))}

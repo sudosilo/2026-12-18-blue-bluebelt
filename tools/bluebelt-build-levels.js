@@ -91,6 +91,57 @@ b.sign(5,12.4,'A star can flip a switch from far away');ins('Conveyor Day',b.out
 {const b=new B(64,26);b.p('P',[2,24]).p('*',[5,24],[30,14],[44,20]).p('X',[9,24]).p('K',[24,24]).r(12,20,10).r(26,15,9).r(8,10,12).r(24,6,8,1,'-').r(38,21,12).r(44,12,8,1,'C').r(55,16,8).r(38,8,5,1,'-').p('B',[36,24],[53,24],[22,24]).p('T',[14,1],[28,1],[47,1],[58,1],[42,13]).p('R',[18,19],[46,20],[14,9]).p('G',[14,19],[20,19],[28,14],[33,14],[10,9],[18,9],[28,5],[40,7],[48,11],[41,20],[57,15],[61,24]).p('S',[12,9]).p('D',[60,15]);b.r(30,24,4,1,'^');ins('Guard Change',b.out('Night Class'))}
 {const b=new B(70,22);b.p('P',[2,20]).p('U',[5,20]).p('*',[8,20],[40,12]).r(10,16,7).p('1',[16,15],[34,20]).p('2',[30,20],[60,8]).r(22,1,2,14).r(23,14,8).r(38,13,9).r(50,9,14).p('X',[27,13],[53,20]).p('K',[43,12]).p('T',[12,1],[30,1],[42,1],[56,1]).p('R',[26,13],[44,20],[56,8]).r(47,20,4,1,'^').p('B',[19,20],[36,20],[66,20]).p('G',[12,15],[25,13],[29,13],[33,17],[40,10],[45,12],[52,8],[63,8],[60,17],[14,20]).p('S',[52,8]).p('D',[67,20]);b.g[20][66]='.';b.p('B',[64,20]);b.p('G',[54,8]);
 ins('The Wrong Wall',b.out('Old Habits'))}
+/* BLUE PHONE EDIT: every level grows here. R rooms go on past the old door, L rooms come before the old start. */
+const grow=require('./bluebelt-rooms.js');
+const BIG={
+'First Steps':{R:['steps:38,18']},
+'Dojo Floor':{R:['steps','up:21','vacs:36','towers:34,18']},
+'Ceiling Eye':{L:['watch'],R:['walls:42,19','watch:46,19']},
+'Curtain Call':{R:['watch:52,18','up:20','gongs:48','walls:34,18']},
+'Star Pupil':{R:['dummies','up:19','dummies:42','steps:36,18']},
+'Ring The Gong':{R:['gongs:46','up:20','gongs:52','springs:40,19']},
+'Tall Order':{fix:[[-6,13,3,'-']],L:['walls','steps:40,20'],fl:12},
+'Heavy Lifting':{R:['boxes','up:20','boxes:40','towers']},
+'Long Hallway':{L:['roofs:50,20','walls:42,20']},
+'Roof Hop':{R:['roofs:56,20','towers:44,22','roofs:50,20']},
+'Crossfire Room':{L:['gongs:44,18'],R:['roofs:50,20','watch:46,19'],fr:12},
+'Loose Tiles':{R:['cracks:52,19','up:22','cracks:48','roofs:44,18']},
+'Smoke Break':{R:['watch:50,18','roofs:56,20'],fr:10},
+'Kite Weather':{L:['wind:48,24'],R:['wind:48,24'],fr:27},
+'The Chimney':{L:['walls:44,24','towers:44,24']},
+'Awning Bounce':{L:['springs:52,24','towers:44,24']},
+'Soft Landing':{fix:[[14,16,4,'-'],[10,13,4,'-']],R:['springs:46,22','walls:44,26']},
+'Skyline Dash':{R:['roofs:56,20','towers:40,22']},
+'Wet Floor':{R:['wax:52','up:20','wax:54','vacs']},
+'Spin Cycle':{L:['vacs:48,18','wax:44'],fl:18},
+'Conveyor Day':{R:['belts:54','up:21','belts:50','vacs:42']},
+'Lost And Found':{R:['boxes:46','belts:52','walls:36,20']},
+'Folding Room':{R:['watch:50,19','boxes:46'],fr:22},
+'The Dryer Shaft':{L:['springs:48,22','belts:46']},
+'Night Shift':{R:['watch:54,18','up:20','gongs:50','walls:42,18']},
+'Quiet Hours':{R:['gongs:52','watch:56,19']},
+'Searchlight Yard':{L:['watch:48,18','steps']},
+'Paper Walls':{R:['walls:50,24','cracks'],fr:24,fix:[[60,21,3,'-']]},
+'The Long Drop':{L:['steps:40,18'],R:['wax:48','walls:44,24']},
+'Guard Change':{R:['watch:56,20','towers:46,24'],fr:24},
+'Night Class':{R:['watch:46,18','steps:46,22'],fr:24},
+'The Wrong Wall':{L:['vacs:44,18','walls:42,22']},
+'Old Habits':{R:['trick+3:44,18','watch','trick+4:44,18']},
+'Crossfire Tower':{L:['gongs:46,18','cracks']},
+'Everything At Once':{R:['belts:46','springs:46,24','wind:48,26']},
+'The Reason For Shoes':{R:['cracks:48,20','watch:50,20','wind:48,24']}
+};
+/* the chases get longer: more things in the way, and mats he has reached that the vacuum spits him back to */
+const RUN={'Spring Cleaning':[[4,3,'-'],[3,4],[2,2],[3,5],[5,3,'-'],[3,3],[8,4],[2,3],[3,5],[4,2]],
+'Gutter Run':'gutter','Rinse And Run':[[12,1,'>'],[3,4],[9,4,'I'],[8,1,'<'],[3,3],[10,3,'>'],[3,5],[12,1,'I'],[3,3],[8,1,'>']],
+'Everything Must Go':[[3,4],[8,3,'>'],[3,6],[6,1,'^'],[7,5,'C'],[3,3],[10,1,'I'],[3,5],[8,3,'<'],[3,4],[12,1,'>'],[2,2]]};
+const run=l=>{const q=RUN[l.name],h=l.map.length,m=l.map.map(r=>r.slice(0,-1).split('')),D=m.map((r,y)=>[r.indexOf('D'),y]).find(v=>v[0]>0),S=m.map((r,y)=>[r.indexOf('S'),y]).find(v=>v[0]>0);
+m[D[1]][D[0]]='.';m[S[1]][S[0]]='G';const f=q==='gutter'?D[1]+1:h-1;const col=(n,y0,y1,c)=>{for(let i=0;i<n;i++)m.forEach((r,y)=>r.push(y===0||y===h-1?'#':y>=y0&&y<=y1?c:'.'))};
+const mat=()=>{m[f-1][m[0].length-3]='M'};m[f-1][D[0]]='M';
+if(q==='gutter'){for(const [gap,w,y,k] of [[4,9,11,1],[4,8,9,0],[3,9,12,1],[4,12,10,2],[4,8,12,1],[3,9,9,1],[4,10,11,2],[4,9,13,0]]){const a=m[0].length;col(gap,h,h,'.');m[h-2][a+(gap>>1)]='B';const b=m[0].length;col(w,y,h-2,'#');m[y-1][b+w-2]='G';if(k===1)m[y-1][b+4]=m[y-2][b+4]='#';if(k===2)m[y-1][b+3]='M'}const a=m[0].length;col(4,h,h,'.');m[h-2][a+2]='B';const b=m[0].length;col(14,13,h-2,'#');m[12][b+4]='S';m[12][b+10]='D'}
+else{q.forEach(([w,t,c],k)=>{const a=m[0].length;col(w,h,h,'.');for(let i=0;i<w;i++){if(c==='^')m[h-2][a+i]='^';else if(t===1)m[h-1][a+i]=c;else if(c)m[h-1-t][a+i]=c;else for(let y=h-1-t;y<h-1;y++)m[y][a+i]='#'}if(k%2===0)m[Math.max(2,h-2-(c==='^'?3:t===1?0:t))][a+(w>>1)]='G';col(7,h,h,'.');if(k===3||k===7)mat()});const a=m[0].length;col(18,h,h,'.');m[h-2][a+5]='S';m[h-2][a+14]='D'}
+col(1,0,h,'#');return{...l,map:m.map(r=>r.join('')),at:[0,0]}};
+L.forEach((l,i)=>{if(BIG[l.name])L[i]=grow(l,BIG[l.name],i+7,i>=10&&i<20);else if(RUN[l.name])L[i]=run(l);else throw 'no plan for '+l.name});
 /* belts to find and things to use, placed by tools/bluebelt-place.js where the solver proved he can stand */
 const EXTRA=fs.existsSync(__dirname+'/bluebelt-extras.json')?JSON.parse(fs.readFileSync(__dirname+'/bluebelt-extras.json')):{};
 if(!process.env.BARE)L.forEach(l=>(EXTRA[l.name]||[]).forEach(([c,x,y])=>{if(l.map[y][x]!=='.')throw l.name+' extra on '+l.map[y][x]+' at '+x+','+y;l.map[y]=l.map[y].slice(0,x)+c+l.map[y].slice(x+1)}));

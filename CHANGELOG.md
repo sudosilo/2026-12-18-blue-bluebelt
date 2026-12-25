@@ -1,5 +1,7 @@
 Blue Belt changelog
 
+2026-12-24, v2026.12.24.6. Every level got big. New rooms are built onto all forty, to the left, to the right and up over the top, with shafts between floors, belts, wax, wind, towers, springs and more lamps. The vacuum chases are about twice as long, with blue mats where it spits him out once he has reached them. Gold and shoe prices went up to match. Belts, stripes and shoes already earned stay.
+
 2026-12-24, v2026.12.24.5. Master Mop is right side up. His stick and blue collar are at the bottom and the strings are his hair.
 
 2026-12-24, v2026.12.24.4. Master Mop has cutscenes. When a level is passed he fills the screen in chunky pixels, his mouth flaps on its own time, and the words type out: congratulations, and how close the next belt is. The whole story plays in the same style, with beeps for voices and a little fanfare.

@@ -27,6 +27,10 @@ const shoeNow=()=>SHOES.find(s=>s.id===sv.shoe)||SHOES[0],beltNow=()=>(BELTS.fin
 /* BLUE PHONE EDIT: the career. Belts he found, the rack he smashes them on, and what he has learned */
 const {TIERS,CAPS,LESSONS,STORY}=CAREER,LAST=WORLDS.map((w,k)=>LEVELS.map(l=>l.world).lastIndexOf(k)),tests=()=>LAST.filter(i=>(sv.lv[LEVELS[i].name]||{}).done).length,cap=()=>CAPS[tests()];
 if(!sv.rack){let n=1;LEVELS.forEach(l=>{const r=sv.lv[l.name];if(r&&r.done){n+=1+(r.all?1:0)+(r.fast?1:0);sv.story[l.name]=1;sv.story['+'+l.name]=1}});const q=CAREER.pack(n,cap());sv.rack=q.grid;sv.basket=q.basket;if(q.grid.some(v=>v>2))sv.story.blue=1}
+/* BLUE PHONE EDIT: the levels got big. Belts, stripes and shoes he has stay his, old times and old ghosts ran a shorter way so they go */
+const OLDCOST={flip:12,bunny:30,skate:55,moon:85,clown:120,ninja:160};
+if(!sv.big){const n=goldTotal();sv.kept=SHOES.filter(s=>OLDCOST[s.id]&&n>=OLDCOST[s.id]).map(s=>s.id);for(const k in sv.lv)delete sv.lv[k].best;sv.ghost={};sv.big=1}
+const ownsShoe=s=>goldTotal()>=s.cost||(sv.kept||[]).includes(s.id);
 const worn=()=>CAREER.worn(sv.rack),best=()=>worn()[0]||1,beltCol=t=>t===8?'hsl('+tick*3%360+' 85% 55%)':TIERS[t].color;
 function addBelts(n){const q=CAREER.hang(sv.rack,sv.basket+n,Math.random);sv.rack=q.grid;sv.basket=q.basket}
 const over=()=>!$('rack').hidden||!$('story').hidden;
@@ -64,6 +68,7 @@ else if(t==='stomp')puff(d.x,d.y-.3,8,'#8a94a6');
 else if(t==='gong'){puff(d.x+.5,d.y+.4,16,'#e8b923',.26,32);rings.push({x:d.x+.5,y:d.y+.45,k:0});shake=sv.set.shake?6:0;toast('Guards are seeing stars. Go')}
 else if(t==='revolve'){puff(d.x+.5,d.y+.6,9,'#fff',.16,22);flip=8}
 else if(t==='sucked'){sv.ouches++;bubbles.push({x:p.x+p.w/2,y:p.y-.25,t:'PTOO!',life:60});puff(p.x+.3,p.y+.5,22,'#9fb4cf',.3,36);toast(d.msg);if(sv.set.shake)shake=14;camera(true);prev=null}
+else if(t==='mark'){BBAudio.play('shoeon');puff(d.x,d.y,14,BLUE,.2,30);toast('Safe spot. It spits him out here now')}
 else if(t==='shoeoff'||t==='shoeon'){toast(d.msg);hud()}
 else if(t==='hint')toast(d.msg);
 else if(t==='win')won()}
@@ -80,7 +85,7 @@ function won(){party();const d=g.def,r=rec(d.name);repeat=!!r.done;const had=[r.
 r.done=1;r.gold=(r.gold||0)|runMask;if(all)r.all=1;if(fast)r.fast=1;const isBest=!r.best||t<r.best;if(g.gotBelt)r.belt=1;const extra=[r.done,r.all,r.fast,r.belt].filter((v,i)=>v&&!had[i]).length+(daily&&sv.day!==today()?1:0);addBelts(extra);if(isBest){r.best=Math.round(t*100)/100;if(trail.length<2600)sv.ghost[d.name]=trail}
 if(r.few===undefined||g.ouches<r.few)r.few=g.ouches;
 const now=goldTotal();let belt=null;if(daily&&sv.day!==today()){sv.row=sv.day===today()-1?sv.row+1:1;sv.day=today();sv.days++;belt=BELTS.find(b=>b.days===sv.days)}
-if(HOST&&(all&&fast||LAST.includes(lvl)))HOST.happy();newShoes=SHOES.filter(s=>s.cost>before&&s.cost<=now);save();
+if(HOST&&(all&&fast||LAST.includes(lvl)))HOST.happy();newShoes=SHOES.filter(s=>s.cost>before&&s.cost<=now&&!(sv.kept||[]).includes(s.id));save();
 const got=g.golds.filter(c=>c.got).length,mk=(i,on,s)=>{$('m'+i).classList.toggle('on',on);$('m'+i).lastChild.textContent=s};
 mk(0,true,'Got out');mk(1,all,'Gold '+got+' of '+g.golds.length);mk(2,fast,t.toFixed(1)+'s, beat '+d.par+'s');
 $('wTitle').textContent=daily?'Done for today':d.name+', done';
@@ -143,7 +148,7 @@ const head=(parent,t)=>{const h=document.createElement('h4');h.textContent=t;par
 function fillLevels(){const L=$('lvlList');L.innerHTML='';WORLDS.forEach((w,k)=>{head(L,w);LEVELS.forEach((l,i)=>{if(l.world!==k)return;const r=sv.lv[l.name]||{},s=[r.done,r.all,r.fast].map(q=>'<i'+(q?' class="y"':'')+'></i>').join('')+'<u class="'+(r.belt?'y':'')+'"></u>';
 btn(L,'<span>'+l.name+(r.best?'<small>Best '+r.best.toFixed(1)+'s, '+(r.few||0)+(r.few===1?' ouch':' ouches')+'</small>':'')+'</span><span class="st">'+s+'</span>',()=>start(i),mode==='play'&&!daily&&i===lvl?' cur':'')})});
 const p=document.createElement('p');p.style.margin='10px 0 0';p.textContent=stripes()+' of '+LEVELS.length*3+' stripes, '+goldTotal()+' of '+GOLD+' gold';L.appendChild(p)}
-function fillShoes(){const L=$('shoeList'),n=goldTotal();L.innerHTML='';SHOES.forEach(s=>{const open=n>=s.cost;const b=btn(L,'<span>'+s.name+'<small>'+(open?s.about:'Collect '+s.cost+' gold. He has '+n)+'</small></span><span class="dot" style="background:'+(open?s.color:'#d9e0ea')+'"></span>',()=>{sv.shoe=s.id;loan=null;daily=false;save();if(mode==='play'&&g){load(lvl)}fillShoes()},sv.shoe===s.id?' cur':'');b.disabled=!open;
+function fillShoes(){const L=$('shoeList'),n=goldTotal();L.innerHTML='';SHOES.forEach(s=>{const open=ownsShoe(s);const b=btn(L,'<span>'+s.name+'<small>'+(open?s.about:'Collect '+s.cost+' gold. He has '+n)+'</small></span><span class="dot" style="background:'+(open?s.color:'#d9e0ea')+'"></span>',()=>{sv.shoe=s.id;loan=null;daily=false;save();if(mode==='play'&&g){load(lvl)}fillShoes()},sv.shoe===s.id?' cur':'');b.disabled=!open;
 if(!open&&HOST&&HOST.adsLive()&&mode==='play'&&!daily)btn(L,'<span>&#9654;&#xFE0E; Watch an ad, wear these for one level</span>',()=>ad('rewarded',ok=>{if(ok){start(lvl,{shoe:s});toast('On loan: '+s.name)}else toast('No ad right now. Gold works too')}),' adb')});
 head(L,'Headband color');BELTS.forEach(q=>{const open=sv.days>=q.days,b=btn(L,'<span>'+q.name+'<small>'+(open?'His to wear':'Finish '+q.days+(q.days===1?' daily run':' daily runs')+'. He has '+sv.days)+'</small></span><span class="dot" style="background:'+(open?q.color:'#d9e0ea')+'"></span>',()=>{sv.belt=q.id;save();fillShoes()},sv.belt===q.id?' cur':'');b.disabled=!open})}
 let sure=0;
@@ -383,6 +388,8 @@ g.clouds.forEach(q=>{const k=Math.min(1,q.life/50),e=Math.min(1,(330-q.life)/14)
 if(g.belt&&!g.gotBelt){const q=g.belt,had=rec(g.def.name).belt;cx.save();cx.globalAlpha=had?.45:1;cx.translate(px(q.x),py(q.y)+Math.sin(tick*.07)*T*.08);if(!had){cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.arc(0,0,T*(.62+.05*Math.sin(tick*.1)),0,7);cx.fill()}itemArt(cx,'belt',T,{color:'#fff'});cx.restore()}
 g.items.forEach(q=>{if(q.kind==='smoke'&&q.rest&&q.wait>0)return;cx.save();cx.translate(px(q.x),py(q.y));if(q.rest&&!q.taken){cx.fillStyle='rgba(255,255,255,'+(.35+.2*Math.sin(tick*.1))+')';cx.beginPath();cx.arc(0,0,T*.46,0,7);cx.fill()}cx.rotate(q.spin||0);itemArt(cx,q.kind,T);cx.restore()});
 g.robots.forEach(r=>vacuum(cx,px(r.x),py(r.y),T,r.dir,r.stun>0,g.tick));
+/* the blue mats in a chase */
+g.marks.forEach(q=>{const X=px(q.x),Y=py(q.y);if(X<-T*2||X>W+T*2)return;cx.strokeStyle=INK;cx.lineWidth=Math.max(2,T*.05);cx.fillStyle=q.on?BLUE:'#fff';cx.fillRect(X-T*.8,Y-T*.13,T*1.6,T*.15);cx.strokeRect(X-T*.8,Y-T*.13,T*1.6,T*.15);cx.beginPath();cx.moveTo(X+T*.7,Y);cx.lineTo(X+T*.7,Y-T*1.7);cx.stroke();cx.beginPath();cx.moveTo(X+T*.7,Y-T*1.7);cx.lineTo(X+T*.7-T*.75,Y-T*(1.42+(q.on?.05*Math.sin(tick*.12):0)));cx.lineTo(X+T*.7,Y-T*1.1);cx.closePath();cx.fill();cx.stroke()});
 if(g.shoe){const s=g.shoe,X=px(s.x),Y=py(s.y);cx.save();cx.translate(X,Y+T*.08);cx.rotate(s.rest?0:s.spin);shoeArt(cx,T*1.15,g.shoeType.color);cx.restore();if(tick%40<26)words(cx,'!',X,Y-T*.4,Math.max(18,T*.6),BLUE2)}
 if(ghost&&sv.set.ghost&&g.started){const q=ghost[Math.floor(g.time/5)];if(q)ninja(cx,px(q[0]+.3),py(q[1]+.9),T,{alpha:.26,face:q[2]||1,ground:true,vx:.1,run:g.time*.3,tick:g.tick})}
 g.bullets.forEach(b=>{cx.fillStyle='#e0563b';cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.arc(px(b.x),py(b.y),T*.13,0,7);cx.fill();cx.stroke()});
